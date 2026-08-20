@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#04060b" />
+  <title>废话转换器 · 废话星云</title>
+  <meta name="description" content="输入一句负面的话或琐碎的抱怨，点击发射——文字被打碎成发光的粒子，飞向黑幕，汇聚成你个人星云的一部分。" />
+</head>
+<body data-mode="launch">
+  <canvas id="space"></canvas>
+
+  <header id="topbar">
+    <div class="brand">废话转换器<span class="brand-sub">· 废话星云</span></div>
+    <nav class="controls">
+      <button id="btn-music" class="icon-btn" title="深空配乐">♪</button>
+      <button id="btn-sound" class="icon-btn" title="音效">🔊</button>
+      <button id="btn-stats" class="icon-btn" title="统计">✦</button>
+      <button id="btn-tools" class="icon-btn" title="数据工具">☰</button>
+      <button id="btn-galaxy" class="btn primary">我的星系</button>
+    </nav>
+  </header>
+
+  <section id="launch-ui" class="view">
+    <div class="launch-inner">
+      <p class="tagline">把一句废话交给宇宙</p>
+      <div class="input-wrap">
+        <textarea id="nonsense" maxlength="200" rows="1" placeholder="今天又有什么烦心事？"></textarea>
+        <div class="counter"><span id="char-count">0</span>/200</div>
+      </div>
+      <button id="btn-launch" class="launch-btn" disabled>
+        <span id="launch-label" class="launch-label">发射</span>
+      </button>
+      <p class="hint">Enter 发射 · Shift+Enter 换行</p>
+    </div>
+  </section>
+
+  <section id="galaxy-ui" class="view hidden">
+    <div class="galaxy-hint">拖动漫游 · 滚轮缩放 · 点星星回看</div>
+    <div id="empty-state" class="empty hidden">
+      <p class="empty-title">还没有星星</p>
+      <p class="empty-sub">去发射第一句废话，点亮你的星系</p>
+      <button id="btn-back-empty" class="btn primary">去发射</button>
+    </div>
+    <div id="star-card" class="star-card hidden">
+      <button id="card-close" class="card-close" title="关闭">✕</button>
+      <div class="card-head">
+        <span id="card-dot" class="dot"></span>
+        <span id="card-emotion"></span>
+        <span id="card-date" class="card-date"></span>
+      </div>
+      <p id="card-text"></p>
+      <button id="card-delete" class="btn danger">熄灭这颗星</button>
+    </div>
+  </section>
+
+  <aside id="stats-panel" class="stats-panel hidden">
+    <div class="stats-row"><span>废话总数</span><b id="stat-total">0</b></div>
+    <div class="stats-row"><span>累计字数</span><b id="stat-chars">0</b></div>
+    <div class="stats-divider"></div>
+    <div id="stat-emotions" class="stat-emotions"></div>
+  </aside>
+
+  <div id="tools" class="tools hidden">
+    <button id="tool-export">导出数据</button>
+    <button id="tool-import">导入数据</button>
+    <button id="tool-wallpaper">星系存壁纸</button>
+    <button id="tool-clear" class="danger">清空星系</button>
+  </div>
+  <input type="file" id="import-file" accept="application/json,.json" hidden />
+
+  <div id="confirm-overlay" class="overlay hidden">
+    <div class="modal">
+      <p id="confirm-text"></p>
+      <div class="modal-actions">
+        <button id="confirm-cancel" class="btn ghost">取消</button>
+        <button id="confirm-ok" class="btn danger">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <div id="selftest" class="selftest hidden"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
