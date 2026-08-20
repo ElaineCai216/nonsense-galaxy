@@ -1,5 +1,6 @@
 import './style.css';
 import { createStore, MAX_TEXT, STORAGE_KEY } from './store.js';
+import { createActivity } from './activity.js';
 import { createRenderer } from './render.js';
 import { createAudioEngine } from './audio.js';
 import { runLaunchCeremony } from './ceremony.js';
@@ -9,6 +10,7 @@ import { placeStar, clusterCenter } from './layout.js';
 const $ = (id) => document.getElementById(id);
 
 const store = createStore();
+const activity = createActivity();
 const audio = createAudioEngine();
 const canvas = $('space');
 const renderer = createRenderer(canvas, { onSelect: null });
@@ -138,6 +140,7 @@ async function launch() {
 // ---------- 星系交互 ----------
 function onPointerDown(e) {
   if (mode !== 'galaxy') return;
+  renderer.markInteracting();
   if (e.target !== canvas) return;
   drag = { x: e.clientX, y: e.clientY, moved: false, id: e.pointerId };
   pinchDist = 0;
@@ -189,6 +192,7 @@ function dist(a, b) {
 
 function onWheel(e) {
   if (mode !== 'galaxy') return;
+  renderer.markInteracting();
   e.preventDefault();
   const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
   renderer.zoomAt(e.clientX, e.clientY, factor);
@@ -247,6 +251,29 @@ function confirmClear() {
   $('confirm-cancel').onclick = () => $('confirm-overlay').classList.add('hidden');
 }
 
+// ---------- 宇宙活跃度 ----------
+function setupActivityUI() {
+  const ranges = Array.from(document.querySelectorAll('.activity-range'));
+  const vals = Array.from(document.querySelectorAll('.activity-val'));
+  const sync = () => {
+    const v = activity.get();
+    for (const r of ranges) if (Number(r.value) !== v) r.value = String(v);
+    for (const el of vals) el.textContent = String(v);
+  };
+  for (const r of ranges) {
+    r.addEventListener('input', () => {
+      activity.set(Number(r.value));
+      sync();
+    });
+  }
+  sync();
+  $('btn-activity').addEventListener('click', (e) => {
+    e.stopPropagation();
+    $('activity-pop').classList.toggle('hidden');
+    audio.click();
+  });
+}
+
 // ---------- 声音开关 ----------
 function syncSoundUI() {
   $('btn-sound').textContent = audio.soundOn ? '🔊' : '🔇';
@@ -283,6 +310,22 @@ async function runSelfTest() {
   s.clearAll();
   check('存储: 清空', s.load().length === 0);
 
+  const { createActivity, clampActivity, meteorIntervalSec } = await import('./activity.js');
+  const am = { map: {}, getItem(k) { return this.map[k] || null; }, setItem(k, v) { this.map[k] = String(v); }, removeItem(k) { delete this.map[k]; } };
+  const act = createActivity(am);
+  act.set(90);
+  check('活跃度: 持久化', createActivity(am).get() === 90);
+  check('活跃度: 钳制', clampActivity(150) === 100 && clampActivity(-1) === 0);
+  check('活跃度: 流星频率', meteorIntervalSec(100) < meteorIntervalSec(50));
+  // 页面滑块联动：把发射台滑杆设为 100，弹层滑杆应同步
+  const launchRange = document.getElementById('launch-activity-slider');
+  const popRange = document.getElementById('pop-activity-slider');
+  launchRange.value = '100';
+  launchRange.dispatchEvent(new Event('input', { bubbles: true }));
+  check('滑杆: 双入口联动', popRange.value === '100' && activity.get() === 100);
+  check('滑杆: 数值显示', document.getElementById('launch-activity-val').textContent === '100'
+    && document.getElementById('pop-activity-val').textContent === '100');
+
   const c1 = clusterCenter('anger');
   const c2 = clusterCenter('tired');
   check('布局: 星团不同', c1.x !== c2.x || c1.y !== c2.y);
@@ -292,7 +335,8 @@ async function runSelfTest() {
 
   const ok = results.filter((r) => r.ok).length;
   const el = $('selftest');
-  el.innerHTML = `<b>自检 ${ok}/${results.length} 通过</b><br>` + results.map((r) => `${r.ok ? '✓' : '✗'} ${r.name}`).join('<br>');
+  el.innerHTML = `<b>自检 ${ok}/${results.length} 通过</b><br>` + results.map((r) => `${r.ok ? '✓' : '✗'} ${r.name}`).join('<br>')
+    + '<br><span style="opacity:.7">宇宙活跃度已调至 100 用于演示动态背景，可随时滑回。</span>';
   el.classList.remove('hidden');
 }
 
@@ -386,12 +430,16 @@ function bindEvents() {
     if (!$('tools').classList.contains('hidden') && !$('tools').contains(e.target) && e.target.id !== 'btn-tools') {
       $('tools').classList.add('hidden');
     }
+    if (!$('activity-pop').classList.contains('hidden') && !$('activity-pop').contains(e.target) && e.target.id !== 'btn-activity') {
+      $('activity-pop').classList.add('hidden');
+    }
   });
 }
 
 // ---------- 启动 ----------
 function init() {
   bindEvents();
+  setupActivityUI();
   updateStats();
   syncSoundUI();
   updateLaunchBtn();

@@ -219,6 +219,95 @@ textarea { font-family: inherit; }
   letter-spacing: 0.14em;
 }
 
+/* 宇宙活跃度滑杆 */
+.activity-launch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+  color: var(--ink-dim);
+}
+.activity-label {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+.activity-launch .activity-range { width: 180px; }
+.activity-val {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-dim);
+  min-width: 22px;
+  text-align: right;
+}
+
+.activity-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(120, 140, 255, 0.22), rgba(95, 214, 198, 0.45));
+  outline: none;
+  cursor: pointer;
+}
+.activity-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: radial-gradient(circle at 35% 30%, #ffffff, #8fa4ff 55%, #5a6bd0);
+  box-shadow: 0 0 12px rgba(143, 164, 255, 0.8);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.activity-range::-webkit-slider-thumb:hover { transform: scale(1.15); }
+.activity-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: radial-gradient(circle at 35% 30%, #ffffff, #8fa4ff 55%, #5a6bd0);
+  box-shadow: 0 0 12px rgba(143, 164, 255, 0.8);
+  cursor: pointer;
+}
+
+/* 星系顶栏的活跃度弹层 */
+.activity-pop {
+  position: fixed;
+  top: calc(62px + env(safe-area-inset-top));
+  right: 14px;
+  z-index: 25;
+  background: var(--glass-strong);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.5);
+  animation: panel-in 0.22s ease;
+  min-width: 210px;
+}
+.activity-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--ink);
+  letter-spacing: 0.06em;
+  margin-bottom: 12px;
+}
+.activity-head b { color: var(--accent); font-size: 14px; }
+.activity-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--ink-dim);
+  margin-top: 6px;
+  letter-spacing: 0.1em;
+}
+
 /* 星系视图 */
 #galaxy-ui { display: block; }
 .galaxy-hint {
@@ -426,6 +515,7 @@ textarea { font-family: inherit; }
   left: 50%;
   transform: translateX(-50%);
   z-index: 60;
+  pointer-events: none;
   background: var(--glass-strong);
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -446,4 +536,6 @@ textarea { font-family: inherit; }
   .launch-btn { width: 84px; height: 84px; font-size: 18px; }
   #nonsense { font-size: 16px; }
   .galaxy-hint { font-size: 11px; padding: 7px 14px; letter-spacing: 0.12em; }
+  .activity-launch .activity-range { width: 120px; }
+  .activity-label { font-size: 10px; }
 }

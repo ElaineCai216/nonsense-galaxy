@@ -15,6 +15,7 @@
     <nav class="controls">
       <button id="btn-music" class="icon-btn" title="深空配乐">♪</button>
       <button id="btn-sound" class="icon-btn" title="音效">🔊</button>
+      <button id="btn-activity" class="icon-btn" title="宇宙活跃度">☄</button>
       <button id="btn-stats" class="icon-btn" title="统计">✦</button>
       <button id="btn-tools" class="icon-btn" title="数据工具">☰</button>
       <button id="btn-galaxy" class="btn primary">我的星系</button>
@@ -32,6 +33,11 @@
         <span id="launch-label" class="launch-label">发射</span>
       </button>
       <p class="hint">Enter 发射 · Shift+Enter 换行</p>
+      <div class="activity-launch">
+        <span class="activity-label">✦ 宇宙活跃度</span>
+        <input type="range" class="activity-range" id="launch-activity-slider" min="0" max="100" step="1" value="50" aria-label="宇宙活跃度" />
+        <span class="activity-val" id="launch-activity-val">50</span>
+      </div>
     </div>
   </section>
 
@@ -53,6 +59,15 @@
       <button id="card-delete" class="btn danger">熄灭这颗星</button>
     </div>
   </section>
+
+  <div id="activity-pop" class="activity-pop hidden">
+    <div class="activity-head">
+      <span>☄ 宇宙活跃度</span>
+      <b class="activity-val" id="pop-activity-val">50</b>
+    </div>
+    <input type="range" class="activity-range" id="pop-activity-slider" min="0" max="100" step="1" value="50" aria-label="宇宙活跃度" />
+    <div class="activity-labels"><span>安静</span><span>热闹</span></div>
+  </div>
 
   <aside id="stats-panel" class="stats-panel hidden">
     <div class="stats-row"><span>废话总数</span><b id="stat-total">0</b></div>
